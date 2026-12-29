@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نموذج مركز عناية وتلميع السيارات | حجز إلكتروني</title>
+  <style>
+    :root {
+      --bg: #0b0b0e;
+      --card: #15151a;
+      --card-2: #1c1c23;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.35);
+      --text: #f7f4eb;
+      --muted: #b8b3a8;
+      --wa: #25d366;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 56px; }
+
+    .hero-banner {
+      position: relative;
+      width: 100%;
+      min-height: 350px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 18px;
+      background-image:
+        linear-gradient(180deg, rgba(11,11,14,0.48) 0%, rgba(11,11,14,0.88) 85%, #0b0b0e 100%),
+        url('96BADBD0-411F-4C46-B83C-1031B2532ADD.jpeg');
+      background-size: cover;
+      background-position: center;
+      border-bottom: 1px solid var(--gold-soft);
+    }
+    .hero-content { max-width: 740px; position: relative; z-index: 2; }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-soft);
+      color: var(--gold);
+      font-size: 13px;
+      margin-bottom: 12px;
+      background: rgba(11, 11, 14, 0.72);
+    }
+    h1 { font-size: clamp(26px, 5.5vw, 38px); color: var(--gold); margin-bottom: 10px; }
+    .sub { color: #e6e2d8; font-size: 15px; line-height: 1.65; max-width: 580px; margin: 0 auto; }
+
+    .wrap { max-width: 880px; margin: 0 auto; padding: 0 14px; }
+    .controls {
+      margin-top: -18px;
+      position: relative;
+      z-index: 3;
+      background: var(--card);
+      border: 1px solid var(--gold-soft);
+      border-radius: 20px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+    }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    button.chip {
+      border: 1px solid var(--gold-soft);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    button.chip.active { background: var(--gold); color: #111115; border-color: var(--gold); }
+
+    .grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .service {
+      background: var(--card);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .meta-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .cat-tag {
+      font-size: 11.5px;
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid var(--gold-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .duration { font-size: 12px; color: var(--muted); }
+    .service h3 { color: var(--gold); font-size: 18px; margin-bottom: 6px; }
+    .service p { color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+    .price-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+    .price { font-size: 22px; font-weight: 800; color: var(--text); }
+    .price span { font-size: 13px; color: var(--gold); font-weight: 600; }
+    .book-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--wa);
+      color: #062110;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .note { text-align: center; color: var(--muted); font-size: 13px; margin-top: 26px; line-height: 1.7; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 440px;
+      background: var(--card-2);
+      border: 1px solid var(--gold);
+      border-radius: 22px;
+      padding: 20px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal h2 { color: var(--gold); font-size: 20px; margin-bottom: 12px; }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      border: 1px solid var(--gold-soft); background: var(--bg); color: var(--text); font-size: 14px;
+    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
+    .cancel-btn { flex: 1; padding: 11px; border-radius: 12px; border: 1px solid var(--gold-soft); background: transparent; color: var(--text); cursor: pointer; }
+    .confirm-btn { flex: 2; padding: 11px; border-radius: 12px; border: none; background: var(--wa); color: #062110; font-weight: 800; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header class="hero-banner">
+    <div class="hero-content">
+      <div class="badge">نموذج تجريبي قابل للتخصيص بالكامل</div>
+      <h1>مركز العناية والتلميع الاحترافي</h1>
+      <p class="sub">صفحة حجز إلكترونية متكاملة لمراكز التلميع والنانو سيراميك. اختر حجم السيارة والخدمة واحجز مباشرة عبر واتساب.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="controls">
+      <div class="bar" id="sizeBar">
+        <button class="chip active" data-size="small">سيارة صغيرة</button>
+        <button class="chip" data-size="mid">سيارة وسط</button>
+        <button class="chip" data-size="large">سيارة كبيرة</button>
+      </div>
+      <div class="bar" id="catBar">
+        <button class="chip active" data-cat="all">الكل</button>
+        <button class="chip" data-cat="wash">غسيل وواكس</button>
+        <button class="chip" data-cat="polish">تلميع وحماية</button>
+        <button class="chip" data-cat="ppf">نانو و PPF</button>
+      </div>
+    </section>
+
+    <section class="grid" id="servicesGrid"></section>
+
+    <p class="note">
+      * نموذج عرض تجريبي: الأسعار والخدمات قابلة للتعديل بالكامل، ورقم التواصل والواتساب يضافان عند اعتماد المركز.
+    </p>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h2>حجز الموعد عبر واتساب</h2>
+      <div class="field">
+        <label>الخدمة المختارة</label>
+        <input type="text" id="mService" readonly />
+      </div>
+      <div class="field">
+        <label>حجم السيارة</label>
+        <input type="text" id="mSize" readonly />
+      </div>
+      <div class="field">
+        <label>الاسم</label>
+        <input type="text" id="mName" placeholder="مثال: محمد" />
+      </div>
+      <div class="field">
+        <label>رقم التواصل / الواتساب</label>
+        <input type="tel" id="mPhone" value="00000" placeholder="00000" />
+      </div>
+      <div class="field">
+        <label>تاريخ الموعد</label>
+        <input type="date" id="mDate" />
+      </div>
+      <div class="field">
+        <label>الفترة الزمنية المفضلة</label>
+        <select id="mTime">
+          <option>الفترة الصباحية</option>
+          <option>الفترة المسائية</option>
+          <option>الفترة الليلية</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="cancel-btn" id="closeModal">إلغاء</button>
+        <button class="confirm-btn" id="sendWa">إرسال عبر واتساب</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // رقم الواتساب التجريبي (00000) — يُستبدل برقم المركز الفعلي عند التسليم
+    const WHATSAPP_PHONE = "00000";
+
+    const SIZES = { small: "سيارة صغيرة", mid: "سيارة وسط", large: "سيارة كبيرة" };
+    const CAT_LABELS = { wash: "غسيل وواكس", polish: "تلميع وحماية", ppf: "نانو و PPF" };
+
+    const SERVICES = [
+      // غسيل وواكس
+      {
+        id: "vip-wash", cat: "wash", duration: "45 دقيقة",
+        name: "غسيل VIP وتعقيم داخلي",
+        desc: "غسيل خارجي بالبخار، تعقيم المقصورة والفتحات، وتلميع الكفرات والجنوط بلمسة نظيفة.",
+        prices: { small: 140, mid: 170, large: 210 }
+      },
+      {
+        id: "wax-shield", cat: "wash", duration: "1.5 ساعة",
+        name: "غسيل + واكس حماية لامع",
+        desc: "إزالة الشوائب العالقة مع طبقة شمعية تعزز اللمعان وتساعد على طرد الماء والغبار.",
+        prices: { small: 220, mid: 260, large: 320 }
+      },
+      {
+        id: "deep-cabin", cat: "wash", duration: "2.5 ساعة",
+        name: "تنظيف داخلي عميق وترطيب",
+        desc: "عناية شاملة بالمقاعد الجلدية أو القماش، الأرضيات، والأسقف مع ترطيب يحافظ على ملمسها.",
+        prices: { small: 320, mid: 380, large: 460 }
+      },
+
+      // تلميع وحماية
+      {
+        id: "full-polish", cat: "polish", duration: "4 ساعات",
+        name: "تلميع داخلي وخارجي متكامل",
+        desc: "معالجة الخدوش السطحية والبهتان واستعادة عمق اللون مع تلميع وتنظيف شامل للداخل.",
+        prices: { small: 550, mid: 650, large: 780 }
+      },
+      {
+        id: "headlight-rims", cat: "polish", duration: "2 ساعة",
+        name: "تلميع الأنوار والجنوط والكروم",
+        desc: "إزالة اصفرار الشمعات الأمامية وتنظيف وتلميع الجنوط واللمسات المعدنية لرفع وضوح الرؤية.",
+        prices: { small: 280, mid: 320, large: 380 }
+      },
+      {
+        id: "paint-correction", cat: "polish", duration: "يوم عمل",
+        name: "تصحيح طلاء احترافي (Paint Correction)",
+        desc: "معالجة متقدمة لآثار الغسيل الخاطئ والدوائر الدقيقة لإبراز صفاء الطلاء قبل الحماية.",
+        prices: { small: 950, mid: 1150, large: 1400 }
+      },
+
+      // نانو و PPF
+      {
+        id: "nano-body", cat: "ppf", duration: "1–2 يوم",
+        name: "حماية نانو سيراميك للبدي",
+        desc: "طبقة حماية عالية الكثافة ضد الشمس والأملاح والأوساخ، تسهل الغسيل وتمنح لمعاناً مستمراً.",
+        prices: { small: 1200, mid: 1450, large: 1750 }
+      },
+      {
+        id: "nano-full-pack", cat: "ppf", duration: "2 يوم",
+        name: "باقة نانو شاملة (بدي + زجاج + جنوط)",
+        desc: "حماية متكاملة للهيكل الخارجي والزجاج الأمامي والجنوط لزيادة طرد الماء ومقاومة العوامل الجوية.",
+        prices: { small: 1650, mid: 1950, large: 2350 }
+      },
+      {
+        id: "ppf-front", cat: "ppf", duration: "2–3 أيام",
+        name: "أفلام حماية PPF (الواجهة الأمامية)",
+        desc: "فيلم حماية شفاف عالي التحمل يغطي الكبوت والصدام والمرايا لحماية السيارة من الترميل والحصى.",
+        prices: { small: 1900, mid: 2200, large: 2600 }
+      }
+    ];
+
+    let currentSize = "small", currentCat = "all", selectedService = null;
+    const grid = document.getElementById("servicesGrid");
+    const backdrop = document.getElementById("modalBackdrop");
+    const dateInput = document.getElementById("mDate");
+
+    // ضبط أقل تاريخ متاح لليوم
+    const today = new Date().toISOString().split("T")[0];
+    dateInput.min = today;
+    dateInput.value = today;
+
+    function render() {
+      const list = SERVICES.filter(s => currentCat === "all" || s.cat === currentCat);
+      grid.innerHTML = list.map(s => `
+        <article class="service">
+          <div>
+            <div class="meta-top">
+              <span class="cat-tag">${CAT_LABELS[s.cat]}</span>
+              <span class="duration">⏱ ${s.duration}</span>
+            </div>
+            <h3>${s.name}</h3>
+            <p>${s.desc}</p>
+          </div>
+          <div>
+            <div class="price-row">
+              <span style="color:var(--muted);font-size:13px;">${SIZES[currentSize]}</span>
+              <div class="price">${s.prices[currentSize]} <span>ر.س</span></div>
+            </div>
+            <button class="book-btn" onclick="openBooking('${s.id}')">احجز عبر واتساب</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    document.getElementById("sizeBar").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-size]");
+      if (!btn) return;
+      currentSize = btn.dataset.size;
+      document.querySelectorAll("#sizeBar .chip").forEach(b => b.classList.toggle("active", b === btn));
+      render();
+    });
+
+    document.getElementById("catBar").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-cat]");
+      if (!btn) return;
+      currentCat = btn.dataset.cat;
+      document.querySelectorAll("#catBar .chip").forEach(b => b.classList.toggle("active", b === btn));
+      render();
+    });
+
+    window.openBooking = function(id) {
+      selectedService = SERVICES.find(s => s.id === id);
+      document.getElementById("mService").value = `${selectedService.name} (${selectedService.prices[currentSize]} ر.س)`;
+      document.getElementById("mSize").value = SIZES[currentSize];
+      backdrop.classList.add("open");
+    };
+
+    document.getElementById("closeModal").onclick = () => backdrop.classList.remove("open");
+    backdrop.addEventListener("click", e => { if (e.target === backdrop) backdrop.classList.remove("open"); });
+
+    document.getElementById("sendWa").onclick = () => {
+      const name = document.getElementById("mName").value.trim() || "عميل";
+      const phone = document.getElementById("mPhone").value.trim() || "00000";
+      const date = dateInput.value || today;
+      const time = document.getElementById("mTime").value;
+      const price = selectedService.prices[currentSize];
+
+      const summary =
+        `الاسم: ${name}\n` +
+        `رقم التواصل: ${phone}\n` +
+        `الخدمة: ${selectedService.name}\n` +
+        `حجم السيارة: ${SIZES[currentSize]}\n` +
+        `السعر التقديري: ${price} ر.س\n` +
+        `التاريخ: ${date}\n` +
+        `الفترة: ${time}`;
+
+      if (WHATSAPP_PHONE === "00000") {
+        alert(`معاينة حجز (رقم الواتساب غير مفعّل بعد - 00000):\n\n${summary}`);
+        return;
+      }
+
+      const msg = encodeURIComponent(`السلام عليكم، حاب أحجز موعد:\n${summary}`);
+      window.open(`https://wa.me/${WHATSAPP_PHONE}?text=${msg}`, "_blank");
+    };
+
+    render();
+  </script>
+</body>
+</html>
